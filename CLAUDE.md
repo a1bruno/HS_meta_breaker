@@ -22,7 +22,9 @@ Recorded in `docs/adr/`. Read them before proposing structural changes. New stru
 - Conversation with the user and documentation (`README.md`, `docs/adr/`): Portuguese (pt-BR).
 - Secrets live only in `.env` (git-ignored). Every variable the app reads must also appear in `.env.example` with a safe placeholder.
 - Never commit `.env`, keys or `.claude/settings.local.json`.
-- Small, focused commits. Branch off `main` for features; `main` stays deployable.
+- Small, focused commits. `main` stays deployable.
+- Every development task starts on a new branch created from an up-to-date `main`.
+- Integrate with rebase, never merge: rebase the branch onto `main` (`git rebase main`) before integrating, and bring it into `main` as a fast-forward. No merge commits.
 
 ## Environment
 - OS: Windows 10, shells: PowerShell and Git Bash.
