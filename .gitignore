@@ -51,6 +51,9 @@ venv/
 .ruff_cache/
 *.egg-info/
 
+# --- graphify (local knowledge graph output) ---
+graphify-out/
+
 # --- Local data / caches ---
 .cache/
 tmp/
