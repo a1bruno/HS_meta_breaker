@@ -23,6 +23,7 @@ Recorded in `docs/adr/`. Read them before proposing structural changes. New stru
 - Secrets live only in `.env` (git-ignored). Every variable the app reads must also appear in `.env.example` with a safe placeholder.
 - Never commit `.env`, keys or `.claude/settings.local.json`.
 - Small, focused commits. `main` stays deployable.
+- Every commit must build and pass the tests on its own: a test goes in the same commit as the code that makes it pass.
 - Every development task starts on a new branch created from an up-to-date `main`.
 - Integrate with rebase, never merge: rebase the branch onto `main` (`git rebase main`) before integrating, and bring it into `main` as a fast-forward. No merge commits.
 
