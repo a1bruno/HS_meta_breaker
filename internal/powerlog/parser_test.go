@@ -17,3 +17,21 @@ func TestParseCreateGameFromPowerTaskListIsIgnored(t *testing.T) {
 	ev := parser.ParseLine("D 14:10:49.5889747 PowerTaskList.DebugPrintPower() -     CREATE_GAME")
 	assert.Nil(t, ev)
 }
+
+func TestParsePlayer(t *testing.T) {
+	parser := Parser{}
+	ev := parser.ParseLine("D 14:10:49.5889747 GameState.DebugPrintPower() -     Player EntityID=2 PlayerID=1 GameAccountId=[hi=0 lo=1]")
+	assert.Equal(t, PlayerDeclared{EntityID: 2, PlayerID: 1}, ev)
+}
+
+func TestParseSecondPlayer(t *testing.T) {
+	parser := Parser{}
+	ev := parser.ParseLine("D 14:10:49.5889747 GameState.DebugPrintPower() -     Player EntityID=3 PlayerID=2 GameAccountId=[hi=0 lo=2]")
+	assert.Equal(t, PlayerDeclared{EntityID: 3, PlayerID: 2}, ev)
+}
+
+func TestParsePlayerWithoutPlayerIDIsIgnored(t *testing.T) {
+	parser := Parser{}
+	ev := parser.ParseLine("D 14:10:49.5889747 GameState.DebugPrintPower() -     Player EntityID=2 GameAccountId=[hi=0 lo=1]")
+	assert.Nil(t, ev)
+}
