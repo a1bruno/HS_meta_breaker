@@ -19,7 +19,7 @@ Recorded in `docs/adr/`. Read them before proposing structural changes. New stru
 
 ## Conventions
 - Language for code, identifiers and commit messages: English.
-- Conversation with the user and documentation (`README.md`, `docs/adr/`): Portuguese (pt-BR).
+- Conversation with the user, code comments and documentation (`README.md`, `docs/adr/`): Portuguese (pt-BR).
 - Secrets live only in `.env` (git-ignored). Every variable the app reads must also appear in `.env.example` with a safe placeholder.
 - Never commit `.env`, keys or `.claude/settings.local.json`.
 - Small, focused commits. `main` stays deployable.

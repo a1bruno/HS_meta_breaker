@@ -1,4 +1,4 @@
-// Package powerlog parses Hearthstone's Power.log into game events.
+// Package powerlog interpreta o Power.log do Hearthstone e o transforma em eventos da partida.
 package powerlog
 
 import (
@@ -6,26 +6,26 @@ import (
 	"strings"
 )
 
-// Event is a fact the parser recognized in a Power.log line.
+// Event é um fato que o parser reconheceu numa linha do Power.log.
 type Event interface {
 	isEvent()
 }
 
-// GameCreated marks the start of a new match (a GameState CREATE_GAME line).
-// A single Power.log holds every match of a session, so consumers reset their
-// match state when they receive it.
+// GameCreated marca o início de uma nova partida (linha CREATE_GAME do GameState).
+// Um mesmo Power.log guarda todas as partidas da sessão, então quem recebe este
+// evento deve zerar o estado da partida.
 type GameCreated struct{}
 
 func (GameCreated) isEvent() {}
 
-// Parser turns Power.log lines into events. It keeps the context it needs
-// between lines, so use one Parser for the whole log.
+// Parser transforma linhas do Power.log em eventos. Ele guarda o contexto de
+// que precisa entre uma linha e outra, então use um único Parser para o log inteiro.
 type Parser struct {
 }
 
-// ParseLine reads one Power.log line and returns the event it describes,
-// or nil when the line describes no event. Only GameState lines are used:
-// PowerTaskList lines repeat the same facts.
+// ParseLine lê uma linha do Power.log e devolve o evento que ela descreve,
+// ou nil quando a linha não descreve nenhum evento. Só as linhas do GameState
+// são usadas: as do PowerTaskList repetem os mesmos fatos.
 func (p *Parser) ParseLine(line string) Event {
 	if !strings.Contains(line, "GameState.DebugPrintPower") {
 		return nil
@@ -48,9 +48,9 @@ func (p *Parser) ParseLine(line string) Event {
 	return nil
 }
 
-// PlayerDeclared announces a player of the match (a CREATE_GAME Player line).
-// EntityID is how the log refers to the player as an entity (Entity=2);
-// PlayerID is how it marks ownership of cards (CONTROLLER, player=).
+// PlayerDeclared anuncia um jogador da partida (linha Player do CREATE_GAME).
+// EntityID é como o log se refere ao jogador enquanto entidade (Entity=2);
+// PlayerID é como ele indica de quem é cada carta (CONTROLLER, player=).
 type PlayerDeclared struct {
 	EntityID int
 	PlayerID int
@@ -58,9 +58,9 @@ type PlayerDeclared struct {
 
 func (PlayerDeclared) isEvent() {}
 
-// intValue finds the space-separated key=value pair for key in line and
-// returns its value as an int. ok is false when the key is missing or its
-// value is not a number.
+// intValue procura em line o par chave=valor (separado por espaços) da chave
+// key e devolve o valor como int. O bool vem false quando a chave não existe
+// ou quando o valor não é um número.
 func intValue(line, key string) (int, bool) {
 	for _, field := range strings.Fields(line) {
 		k, value, _ := strings.Cut(field, "=")
