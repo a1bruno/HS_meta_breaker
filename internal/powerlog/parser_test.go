@@ -41,3 +41,15 @@ func TestIntValueIgnoresTrailingComma(t *testing.T) {
 	assert.Equal(t, 1, n)
 	assert.True(t, ok)
 }
+
+func TestParsePlayerName(t *testing.T) {
+	parser := Parser{}
+	ev := parser.ParseLine("D 14:10:49.5889747 GameState.DebugPrintGame() - PlayerID=1, PlayerName=LocalPlayer#0001")
+	assert.Equal(t, PlayerNamed{PlayerID: 1, Name: "LocalPlayer#0001"}, ev)
+}
+
+func TestParsePlayerNameWithSpaces(t *testing.T) {
+	parser := Parser{}
+	ev := parser.ParseLine("D 14:10:49.5889747 GameState.DebugPrintGame() - PlayerID=2, PlayerName=UNKNOWN HUMAN PLAYER")
+	assert.Equal(t, PlayerNamed{PlayerID: 2, Name: "UNKNOWN HUMAN PLAYER"}, ev)
+}

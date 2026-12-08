@@ -27,7 +27,7 @@ type Parser struct {
 // ou nil quando a linha não descreve nenhum evento. Só as linhas do GameState
 // são usadas: as do PowerTaskList repetem os mesmos fatos.
 func (p *Parser) ParseLine(line string) Event {
-	if !strings.Contains(line, "GameState.DebugPrintPower") {
+	if !strings.Contains(line, "GameState.DebugPrintPower()") && !strings.Contains(line, "GameState.DebugPrintGame()") {
 		return nil
 	}
 	if strings.Contains(line, "CREATE_GAME") {
@@ -44,6 +44,17 @@ func (p *Parser) ParseLine(line string) Event {
 		}
 		ev := PlayerDeclared{EntityID: entityID, PlayerID: playerID}
 		return ev
+	}
+	if strings.Contains(line, "PlayerName=") {
+		playerID, ok := intValue(line, "PlayerID")
+		if !ok {
+			return nil
+		}
+		_, name, found := strings.Cut(line, "PlayerName=")
+		if !found {
+			return nil
+		}
+		return PlayerNamed{PlayerID: playerID, Name: name}
 	}
 	return nil
 }
@@ -74,3 +85,13 @@ func intValue(line, key string) (int, bool) {
 	}
 	return 0, false
 }
+
+// PlayerNamed informa o nome de um jogador (linha DebugPrintGame com PlayerName=).
+// O nome vem exatamente como está no log: o do oponente costuma ser
+// "UNKNOWN HUMAN PLAYER", e cabe ao estado da partida interpretar isso.
+type PlayerNamed struct {
+	PlayerID int
+	Name     string
+}
+
+func (PlayerNamed) isEvent() {}
