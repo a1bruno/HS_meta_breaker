@@ -35,3 +35,9 @@ func TestParsePlayerWithoutPlayerIDIsIgnored(t *testing.T) {
 	ev := parser.ParseLine("D 14:10:49.5889747 GameState.DebugPrintPower() -     Player EntityID=2 GameAccountId=[hi=0 lo=1]")
 	assert.Nil(t, ev)
 }
+
+func TestIntValueIgnoresTrailingComma(t *testing.T) {
+	n, ok := intValue("D 14:10:49.5889747 GameState.DebugPrintGame() - PlayerID=1, PlayerName=LocalPlayer#0001", "PlayerID")
+	assert.Equal(t, 1, n)
+	assert.True(t, ok)
+}

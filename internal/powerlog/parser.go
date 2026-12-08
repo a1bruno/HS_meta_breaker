@@ -59,15 +59,17 @@ type PlayerDeclared struct {
 func (PlayerDeclared) isEvent() {}
 
 // intValue procura em line o par chave=valor (separado por espaços) da chave
-// key e devolve o valor como int. O bool vem false quando a chave não existe
-// ou quando o valor não é um número.
+// key e devolve o valor como int. Uma vírgula no fim do valor é ignorada, como
+// em "PlayerID=1, PlayerName=..." das linhas DebugPrintGame. O bool vem false
+// quando a chave não existe ou quando o valor não é um número.
 func intValue(line, key string) (int, bool) {
 	for _, field := range strings.Fields(line) {
 		k, value, _ := strings.Cut(field, "=")
 		if k != key {
 			continue
 		}
-		n, err := strconv.Atoi(value)
+		finalValue := strings.TrimSuffix(value, ",")
+		n, err := strconv.Atoi(finalValue)
 		return n, err == nil
 	}
 	return 0, false
