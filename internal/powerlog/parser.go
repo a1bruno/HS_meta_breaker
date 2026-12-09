@@ -21,6 +21,9 @@ func (GameCreated) isEvent() {}
 // Parser transforma linhas do Power.log em eventos. Ele guarda o contexto de
 // que precisa entre uma linha e outra, então use um único Parser para o log inteiro.
 type Parser struct {
+	playing  bool
+	entityID int
+	playerID int
 }
 
 // ParseLine lê uma linha do Power.log e devolve o evento que ela descreve,
@@ -29,6 +32,32 @@ type Parser struct {
 func (p *Parser) ParseLine(line string) Event {
 	if !strings.Contains(line, "GameState.DebugPrintPower()") && !strings.Contains(line, "GameState.DebugPrintGame()") {
 		return nil
+	}
+	if strings.Contains(line, "BLOCK_START BlockType=PLAY") {
+		entityID, ok := intValue(line, "id")
+		if !ok {
+			return nil
+		}
+		playerID, ok := intValue(line, "player")
+		if !ok {
+			return nil
+		}
+		p.playing = true
+		p.entityID = entityID
+		p.playerID = playerID
+		return nil
+	}
+	if p.playing && strings.Contains(line, "SHOW_ENTITY - Updating") {
+		entityID, ok := intValue(line, "id")
+		if !ok || entityID != p.entityID {
+			return nil
+		}
+		_, cardID, found := strings.Cut(line, "CardID=")
+		if !found {
+			return nil
+		}
+		p.playing = false
+		return CardPlayed{EntityID: entityID, PlayerID: p.playerID, CardID: cardID}
 	}
 	if strings.Contains(line, "CREATE_GAME") {
 		return GameCreated{}
@@ -70,8 +99,9 @@ type PlayerDeclared struct {
 func (PlayerDeclared) isEvent() {}
 
 // intValue procura em line o par chave=valor (separado por espaços) da chave
-// key e devolve o valor como int. Uma vírgula no fim do valor é ignorada, como
-// em "PlayerID=1, PlayerName=..." das linhas DebugPrintGame. O bool vem false
+// key e devolve o valor como int. Vírgulas e colchetes de fechamento no fim do
+// valor são ignorados, como em "PlayerID=1, PlayerName=..." (linhas
+// DebugPrintGame) e "player=2]" (entidades entre colchetes). O bool vem false
 // quando a chave não existe ou quando o valor não é um número.
 func intValue(line, key string) (int, bool) {
 	for _, field := range strings.Fields(line) {
@@ -79,7 +109,7 @@ func intValue(line, key string) (int, bool) {
 		if k != key {
 			continue
 		}
-		finalValue := strings.TrimSuffix(value, ",")
+		finalValue := strings.TrimRight(value, ",]")
 		n, err := strconv.Atoi(finalValue)
 		return n, err == nil
 	}
@@ -95,3 +125,11 @@ type PlayerNamed struct {
 }
 
 func (PlayerNamed) isEvent() {}
+
+type CardPlayed struct {
+	EntityID int
+	PlayerID int
+	CardID   string
+}
+
+func (CardPlayed) isEvent() {}
